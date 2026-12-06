@@ -59,7 +59,7 @@ background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:8px
 .toggle[aria-pressed=true] .sw::after{left:26px}
 .toggle small{display:block;font-weight:600;color:var(--soft);font-size:13px}
 label.l{font-weight:800;font-size:15px;display:block;margin-bottom:6px}
-textarea,input[type=datetime-local]{width:100%;font-size:16px;border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:10px 12px}
+textarea,input[type=datetime-local],input[type=text],input[type=email],input[type=time]{width:100%;font-size:16px;border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:10px 12px}
 textarea{min-height:64px;resize:vertical}
 .today{margin-top:22px}
 /* history */
@@ -80,7 +80,44 @@ background:linear-gradient(#0000,#3f1734cc);font:800 24px/1.1 "Baloo 2",sans-ser
 .gav{display:inline-flex;align-items:center;gap:4px;background:var(--moon);color:#3f1734;border-radius:20px;padding:1px 9px;font-size:13px;font-weight:800;margin-inline-end:6px;white-space:nowrap}
 .gap{font-size:13px;color:var(--soft);font-weight:700;padding:0 16px 8px;margin-top:-6px}
 .empty{background:var(--card);border-radius:20px;padding:22px;text-align:center;color:var(--soft);font-weight:700}
-.more{display:block;margin:18px auto 0;min-height:48px;padding:0 22px;border-radius:24px;border:2px solid var(--rose);background:none;font-weight:800}
+.cal{background:var(--card);border-radius:22px;padding:12px 10px 14px}
+.calh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 8px}
+.calh b{font:800 22px/1.1 "Baloo 2",sans-serif;text-transform:capitalize;text-align:center;flex:1}
+.calh button{width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);font-size:24px;font-weight:800;line-height:1}
+.calh button:disabled{opacity:.3}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.dow{font-size:13px;color:var(--soft);font-weight:800;padding:2px 0 4px}
+.d{min-height:46px;border:0;border-radius:14px;background:none;display:grid;place-content:center;gap:0;font-weight:800;font-size:16px;line-height:1.1;position:relative;padding:4px 0}
+.d .c{font-size:11px;color:var(--soft);font-weight:800}
+.d.has{background:var(--rose2)}
+.d.today{box-shadow:inset 0 0 0 2px var(--rose)}
+.d[aria-pressed=true]{background:var(--rose);color:#fff}
+.d[aria-pressed=true] .c{color:#fff}
+.d.g::after{content:"";position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--moon)}
+.d:disabled{opacity:.3;cursor:default}
+.legend{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;font-size:13px;color:var(--soft);font-weight:700;margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:5px;vertical-align:-1px}
+.dose{background:var(--card);border-radius:22px;padding:14px 16px;margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:2px solid transparent}
+.dose[hidden]{display:none}
+.dose b{font:800 20px/1.1 "Baloo 2",sans-serif}
+.dose .num{font:800 26px/1 "Baloo 2",sans-serif;white-space:nowrap}
+.dose small{display:block;color:var(--soft);font-weight:700;font-size:14px}
+.dots{display:flex;gap:6px;flex-wrap:wrap;width:100%}
+.dots i{width:22px;height:22px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--moon)}
+.dose.ok{border-color:var(--moon)}
+.dose.warn{border-color:var(--danger)}
+.dose.warn small{color:var(--danger)}
+.hint{color:var(--soft);font-weight:700;font-size:14px;margin:0}
+.step{display:flex;align-items:center;gap:14px}
+.step button{width:52px;height:52px;border-radius:50%;border:2px solid var(--line);background:var(--bg);font-size:26px;font-weight:800;line-height:1}
+.step output{font:800 32px/1 "Baloo 2",sans-serif;min-width:2ch;text-align:center}
+.opts h3{margin:0;font:800 21px/1.1 "Baloo 2",sans-serif}
+.opts ol{margin:0;padding-inline-start:22px;display:grid;gap:6px;font-size:16px}
+.chan{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chan code{font:700 17px/1.3 ui-monospace,monospace;background:var(--bg);border-radius:12px;padding:10px 12px;flex:1;overflow-wrap:anywhere}
+.chan .btn{flex:none}
+.cbtn{background:none;border:0;color:var(--soft);font-weight:800;font-size:14px;text-decoration:underline;min-height:44px}
 /* tabs */
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
 nav a{flex:1;max-width:240px;display:grid;justify-items:center;gap:2px;padding:6px 0;color:var(--soft);text-decoration:none;font-weight:800;font-size:14px;border-radius:14px;min-height:52px}
@@ -128,9 +165,10 @@ border-radius:18px;padding:10px 10px 10px 18px;display:flex;gap:14px;align-items
         <span id="nowlbl">maintenant</span>
       </button>
     </div>
+    <div class="dose" id="dose" hidden></div>
     <div class="opts">
       <button class="toggle" id="gav" aria-pressed="false" type="button">
-        <span>Gaviscon<small>À cocher avant d'appuyer, si elle en a pris</small></span><span class="sw" aria-hidden="true"></span>
+        <span><span id="medlbl">Gaviscon</span><small>À cocher avant d'appuyer, si elle en a pris</small></span><span class="sw" aria-hidden="true"></span>
       </button>
       <div><label class="l" for="note">Note (facultatif)</label>
       <textarea id="note" placeholder="Ex. : sein gauche, a un peu régurgité…"></textarea></div>
@@ -146,8 +184,40 @@ border-radius:18px;padding:10px 10px 10px 18px;display:flex;gap:14px;align-items
       <img src="photo.jpg" alt="Rosa dans les bras de son papa" width="675" height="900">
       <figcaption>Le journal de Rosa</figcaption>
     </figure>
-    <div id="hist"></div>
-    <button class="more" id="more" hidden>Afficher les jours plus anciens</button>
+    <div class="cal" id="cal">
+      <div class="calh"><button type="button" id="prev" aria-label="Mois précédent">‹</button><b id="month"></b><button type="button" id="next" aria-label="Mois suivant">›</button></div>
+      <div class="grid" id="grid"></div>
+      <div class="legend"><span><i style="background:var(--rose2)"></i>jour avec tétées</span><span><i style="background:var(--moon)"></i><span id="medleg">Gaviscon</span></span></div>
+    </div>
+    <div class="day"><h3 id="selh"></h3><span class="n" id="seln"></span></div>
+    <div id="sellist"></div>
+  </section>
+
+  <section id="v-reglages" aria-label="Réglages" hidden>
+    <h2 style="margin-top:14px">Réglages</h2>
+    <p class="hint">Ces réglages sont partagés entre les deux téléphones.</p>
+    <form class="opts" id="setform">
+      <div><label class="l" for="s-med">Nom du médicament</label><input type="text" id="s-med" maxlength="40" autocomplete="off"></div>
+      <div><span class="l">Prises par jour</span>
+        <div class="step"><button type="button" id="s-minus" aria-label="Une prise de moins">−</button><output id="s-per">6</output><button type="button" id="s-plus" aria-label="Une prise de plus">+</button></div>
+        <p class="hint" style="margin-top:4px">0 = pas de suivi des prises.</p></div>
+      <button class="toggle" id="s-on" aria-pressed="true" type="button"><span>Alarme si le compte n'y est pas<small>Prévient les deux parents à l'heure choisie</small></span><span class="sw" aria-hidden="true"></span></button>
+      <div><label class="l" for="s-time">Heure de vérification</label><input type="time" id="s-time" value="21:00"></div>
+      <div><label class="l" for="s-mail">E-mail(s) pour l'alarme (facultatif)</label><input type="email" id="s-mail" multiple placeholder="parent1@gmail.com, parent2@gmail.com"></div>
+      <button class="btn" type="submit" id="s-save">Enregistrer les réglages</button>
+    </form>
+    <div class="opts" style="margin-top:16px">
+      <h3>Notifications sur ce téléphone</h3>
+      <p class="hint" style="font-size:15px">À faire une fois sur chaque téléphone : à l'heure choisie, s'il manque des prises, Rosa envoie une notification.</p>
+      <p id="n-status" style="margin:0;font-weight:800"></p>
+      <button class="btn" type="button" id="n-on">Activer les notifications</button>
+      <details id="n-cfg"><summary class="hint" style="cursor:pointer;min-height:44px;display:flex;align-items:center">Clé de notification (configuration, une seule fois)</summary>
+        <div style="display:grid;gap:10px;margin-top:6px"><label class="l" for="n-key">Clé Web Push de Firebase</label>
+        <input type="text" id="n-key" autocomplete="off" placeholder="BD…">
+        <button class="btn ghost" type="button" id="n-keysave">Enregistrer la clé</button></div>
+      </details>
+      <p class="hint" id="s-last"></p>
+    </div>
     <button class="out" id="signout" type="button" hidden>Se déconnecter</button>
   </section>
 </div>
@@ -155,13 +225,14 @@ border-radius:18px;padding:10px 10px 10px 18px;display:flex;gap:14px;align-items
 <nav>
   <a href="#tetee" id="t-tetee"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Tétée</a>
   <a href="#historique" id="t-historique"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Historique</a>
+  <a href="#reglages" id="t-reglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Réglages</a>
 </nav>
 
 <div class="veil" id="veil" hidden>
   <form class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-title">
     <h2 id="sh-title">Modifier la tétée</h2>
     <div><label class="l" for="e-when">Date et heure</label><input type="datetime-local" id="e-when" required></div>
-    <button class="toggle" id="e-gav" aria-pressed="false" type="button"><span>Gaviscon</span><span class="sw" aria-hidden="true"></span></button>
+    <button class="toggle" id="e-gav" aria-pressed="false" type="button"><span id="e-medlbl">Gaviscon</span><span class="sw" aria-hidden="true"></span></button>
     <div><label class="l" for="e-note">Note</label><textarea id="e-note"></textarea></div>
     <p id="e-by" style="margin:0;color:var(--soft);font-size:14px;font-weight:700"></p>
     <div class="btns"><button class="btn ghost" type="button" id="e-cancel">Fermer</button><button class="btn" type="submit" id="e-save">Enregistrer</button></div>
@@ -198,13 +269,16 @@ const toLocalInput=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getM
 const plural=(n,w)=>n+' '+w+(n>1?'s':'');
 
 let F=null,fs=null,col=null,me=null,myName='';
+const DEF={med:'Gaviscon',perDay:6,alarm:'21:00',alarmOn:true,email:'',topic:''};
+let ST={...DEF},setDirty=false,setUnsub=null;
+const med=()=>ST.med||'Gaviscon';
 let recent=[],older=[],loaded=false,noMoreOld=false,unsub=null;
 const all=()=>{const m=new Map();for(const f of [...recent,...older])m.set(f.id,f);return [...m.values()].sort((a,b)=>b.t-a.t)};
 
 /* ---------- tabs ---------- */
 function route(){
-  const v=location.hash==='#historique'?'historique':'tetee';
-  for(const k of ['tetee','historique']){$('v-'+k).hidden=k!==v;if(k===v)$('t-'+k).setAttribute('aria-current','page');else $('t-'+k).removeAttribute('aria-current')}
+  const v=location.hash==='#historique'?'historique':location.hash==='#reglages'?'reglages':'tetee';
+  for(const k of ['tetee','historique','reglages']){$('v-'+k).hidden=k!==v;if(k===v)$('t-'+k).setAttribute('aria-current','page');else $('t-'+k).removeAttribute('aria-current')}
   scrollTo(0,0);
 }
 addEventListener('hashchange',route);route();
@@ -215,7 +289,7 @@ function rowHTML(f){
   const by=who(f);
   return `<li><button class="row" data-id="${esc(f.id)}" type="button">
     <span class="t">${hm(f.t)}</span>
-    <span class="meta">${f.g?'<span class="gav">Gaviscon</span>':''}${by?'par '+esc(by):''}</span>
+    <span class="meta">${f.g?'<span class="gav">'+esc(f.gName||med())+'</span>':''}${by?'par '+esc(by):''}</span>
     <span class="chev" aria-hidden="true">›</span>
     ${f.note?`<span class="note">${esc(f.note)}</span>`:''}
     <span class="sr">Modifier</span></button></li>`;
@@ -228,15 +302,10 @@ function render(){
   else $('since').textContent='Dernière tétée à '+hm(list[0].t)+' · '+dur(now-list[0].t);
   $('nowlbl').textContent='maintenant, '+hm(now);
   const tk=dayKey(now),today=list.filter(f=>dayKey(f.t)===tk),tg=today.filter(f=>f.g).length;
-  $('todayn').textContent=today.length?plural(today.length,'tétée')+(tg?' · '+tg+' Gaviscon':''):'';
+  $('todayn').textContent=today.length?plural(today.length,'tétée')+(tg?' · '+tg+' '+med():''):'';
   $('todaylist').innerHTML=today.length?`<ul class="list">${today.map(rowHTML).join('')}</ul>`:`<p class="empty">${loaded||!col?"Pas encore de tétée aujourd'hui.":'Chargement…'}</p>`;
-  const groups=[];let cur=null;
-  for(const f of list){const k=dayKey(f.t);if(!cur||cur.k!==k){cur={k,t:f.t,items:[]};groups.push(cur)}cur.items.push(f)}
-  $('hist').innerHTML=groups.length?groups.map(g=>{
-    const n=g.items.length,gv=g.items.filter(f=>f.g).length;
-    return `<div class="day"><h3>${esc(dayLabel(g.t))}</h3><span class="n">${plural(n,'tétée')}${gv?' · '+gv+' Gaviscon':''}</span></div><ul class="list">${g.items.map(rowHTML).join('')}</ul>`;
-  }).join(''):`<p class="empty">L’historique apparaîtra ici après la première tétée.</p>`;
-  $('more').hidden=!loaded||noMoreOld||recent.length<1000;
+  renderCal(list);
+  renderDose(tg);
   $('feed').disabled=!col;
 }
 setInterval(render,30000);
@@ -261,9 +330,9 @@ $('feed').addEventListener('click',()=>{
   const t=Date.now(),g=$('gav').getAttribute('aria-pressed')==='true',note=$('note').value.trim().slice(0,1000);
   const ref=F.doc(col,'f'+t+'-'+Math.random().toString(36).slice(2,7));
   // Pas d'await : la tétée s'affiche tout de suite et part dès qu'il y a du réseau.
-  F.setDoc(ref,{t,g,note,byId:me,byName:myName,at:t}).catch(e=>toast(failMsg(e)));
+  F.setDoc(ref,{t,g,gName:g?med():'',note,byId:me,byName:myName,at:t}).catch(e=>toast(failMsg(e)));
   $('gav').setAttribute('aria-pressed','false');$('note').value='';
-  toast('Tétée de '+hm(t)+' enregistrée'+(g?' (+ Gaviscon)':''),()=>F.deleteDoc(ref));
+  toast('Tétée de '+hm(t)+' enregistrée'+(g?' (+ '+med()+')':''),()=>F.deleteDoc(ref));
 });
 
 /* ---------- edit sheet ---------- */
@@ -299,15 +368,127 @@ $('e-del').addEventListener('click',()=>{
   toast('Tétée supprimée');render();
 });
 
-/* ---------- older days ---------- */
-$('more').addEventListener('click',async()=>{
-  const list=all();if(!list.length||!col)return;
-  const oldest=list[list.length-1].t;$('more').disabled=true;
-  try{const s=await F.getDocs(F.query(col,F.where('t','<',oldest),F.orderBy('t','desc'),F.limit(500)));
-    const got=s.docs.map(d=>({id:d.id,...d.data()}));older=older.concat(got);if(got.length<500)noMoreOld=true;render();}
-  catch(e){toast(failMsg(e))}
-  $('more').disabled=false;
+/* ---------- medicine & settings ---------- */
+function renderDose(tg){
+  for(const id of ['medlbl','e-medlbl','medleg'])$(id).textContent=med();
+  const per=+ST.perDay||0,d=$('dose');
+  d.hidden=!col||!per;if(d.hidden)return;
+  const now=new Date(),hhmm=pad(now.getHours())+':'+pad(now.getMinutes());
+  const late=ST.alarmOn&&ST.alarm&&hhmm>=ST.alarm&&tg<per,miss=Math.max(0,per-tg);
+  d.className='dose'+(tg>=per?' ok':late?' warn':'');
+  const sub=tg>=per?'Toutes les prises du jour sont faites':late?'Il manque '+plural(miss,'prise')+' !':ST.alarmOn&&ST.alarm?'Vérification à '+ST.alarm.replace(':','h'):'';
+  d.innerHTML=`<div><b>${esc(med())} aujourd'hui</b><small>${esc(sub)}</small></div><span class="num">${tg} / ${per}</span>
+    <div class="dots" aria-hidden="true">${Array.from({length:Math.min(per,24)},(_,i)=>`<i class="${i<tg?'on':''}"></i>`).join('')}</div>`;
+}
+function fillSettings(){
+  if(setDirty)return;
+  $('s-med').value=ST.med||'';$('s-per').value=$('s-per').textContent=String(+ST.perDay||0);
+  $('s-on').setAttribute('aria-pressed',ST.alarmOn?'true':'false');$('s-time').value=ST.alarm||'';$('s-mail').value=ST.email||'';
+  if(!$('n-key').matches(':focus'))$('n-key').value=ST.vapid||'';
+  pushStatus();
+  $('s-last').textContent=ST.lastAlert?'Dernière alarme envoyée le '+ST.lastAlert.split('-').reverse().join('/')+'.':'';
+}
+const dirty=()=>{setDirty=true};
+/* ---------- push notifications ---------- */
+let fbApp=null,pushBusy=false;
+function pushStatus(msg){
+  const ok=typeof Notification!=='undefined';
+  const perm=ok?Notification.permission:'unsupported';
+  let s=msg||'';
+  if(!s){
+    if(!ok||!('serviceWorker' in navigator))s='Ce navigateur ne gère pas les notifications. Ouvrez Rosa dans Chrome.';
+    else if(!ST.vapid)s='Il manque la clé de notification (voir en bas).';
+    else if(perm==='denied')s='Notifications bloquées : Paramètres Android > Applis > Chrome (ou Rosa) > Notifications, puis autorisez.';
+    else if(perm==='granted'&&localStorage.getItem('rosa-token'))s='✓ Notifications activées sur ce téléphone.';
+    else s='Notifications pas encore activées sur ce téléphone.';
+  }
+  $('n-status').textContent=s;
+  $('n-on').textContent=perm==='granted'&&localStorage.getItem('rosa-token')?'Réactiver les notifications':'Activer les notifications';
+  $('n-on').disabled=!ST.vapid||!fs||pushBusy;
+  $('n-cfg').open=!ST.vapid;
+}
+async function enablePush(ask){
+  if(!fbApp||!ST.vapid||pushBusy||typeof Notification==='undefined')return;
+  pushBusy=true;pushStatus('Activation…');
+  try{
+    const perm=ask?await Notification.requestPermission():Notification.permission;
+    if(perm!=='granted'){pushBusy=false;pushStatus();return}
+    const M=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-messaging.js`);
+    if(!(await M.isSupported())){pushBusy=false;pushStatus('Ce navigateur ne gère pas les notifications. Ouvrez Rosa dans Chrome.');return}
+    const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+    const token=await M.getToken(M.getMessaging(fbApp),{vapidKey:ST.vapid,serviceWorkerRegistration:reg});
+    if(!token)throw new Error('pas de jeton');
+    const old=localStorage.getItem('rosa-token');
+    if(ask||old!==token){
+      await F.setDoc(F.doc(fs,'devices',token),{token,byId:me,byName:myName,ua:navigator.userAgent.slice(0,120),at:Date.now()});
+      if(old&&old!==token)F.deleteDoc(F.doc(fs,'devices',old)).catch(()=>{});
+      localStorage.setItem('rosa-token',token);
+    }
+    pushBusy=false;pushStatus();if(ask)toast('Notifications activées');
+  }catch(e){pushBusy=false;pushStatus('Activation impossible ('+(e.code||e.message||'erreur')+'). Vérifiez la clé et les règles Firebase.')}
+}
+$('n-on').addEventListener('click',()=>enablePush(true));
+$('n-keysave').addEventListener('click',()=>{
+  const k=$('n-key').value.trim();if(!fs||!/^[A-Za-z0-9_-]{60,120}$/.test(k)){toast('Clé invalide : copiez-la en entier');return}
+  ST={...ST,vapid:k};pushStatus();
+  F.setDoc(F.doc(fs,'settings','main'),{vapid:k},{merge:true}).then(()=>toast('Clé enregistrée')).catch(err=>toast(failMsg(err)));
 });
+for(const id of ['s-med','s-time','s-mail'])$(id).addEventListener('input',dirty);
+tog($('s-on'));$('s-on').addEventListener('click',dirty);
+const step=n=>{const v=Math.max(0,Math.min(24,(+$('s-per').textContent||0)+n));$('s-per').textContent=$('s-per').value=String(v);dirty()};
+$('s-minus').addEventListener('click',()=>step(-1));$('s-plus').addEventListener('click',()=>step(1));
+$('setform').addEventListener('submit',e=>{
+  e.preventDefault();if(!fs)return;
+  const rnd=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');
+  const data={med:$('s-med').value.trim().slice(0,40)||'Gaviscon',perDay:+$('s-per').textContent||0,
+    alarmOn:$('s-on').getAttribute('aria-pressed')==='true',alarm:$('s-time').value||'21:00',
+    email:$('s-mail').value.trim().slice(0,200),topic:ST.topic||'rosa-'+rnd(),
+    tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Paris',updatedBy:myName,updatedAt:Date.now(),lastCheck:''};
+  ST={...ST,...data};setDirty=false;fillSettings();render();
+  F.setDoc(F.doc(fs,'settings','main'),data,{merge:true}).then(()=>toast('Réglages enregistrés')).catch(err=>toast(failMsg(err)));
+});
+
+fillSettings();
+
+/* ---------- calendar ---------- */
+const fmtMonth=new Intl.DateTimeFormat('fr-FR',{month:'long',year:'numeric'});
+let calY=new Date().getFullYear(),calM=new Date().getMonth(),sel=dayKey(Date.now());
+const fetched=new Set();
+function renderCal(list){
+  const byDay=new Map();
+  for(const f of list){const k=dayKey(f.t);if(!byDay.has(k))byDay.set(k,[]);byDay.get(k).push(f)}
+  $('month').textContent=fmtMonth.format(new Date(calY,calM,1));
+  const nowD=new Date(),isCur=calY===nowD.getFullYear()&&calM===nowD.getMonth();
+  $('next').disabled=isCur;
+  const first=new Date(calY,calM,1),off=(first.getDay()+6)%7,days=new Date(calY,calM+1,0).getDate(),tk=dayKey(Date.now());
+  let html=['lun','mar','mer','jeu','ven','sam','dim'].map(d=>`<span class="dow">${d}</span>`).join('');
+  for(let i=0;i<off;i++)html+='<span></span>';
+  for(let d=1;d<=days;d++){
+    const t=new Date(calY,calM,d).getTime(),k=dayKey(t),items=byDay.get(k)||[],g=items.some(f=>f.g);
+    const fut=t>Date.now();
+    html+=`<button type="button" class="d${items.length?' has':''}${g?' g':''}${k===tk?' today':''}" data-k="${k}" aria-pressed="${k===sel}"${fut?' disabled':''} aria-label="${d}${items.length?', '+plural(items.length,'tétée'):''}">${d}${items.length?`<span class="c">${items.length}</span>`:''}</button>`;
+  }
+  $('grid').innerHTML=html;
+  const [y,m,dd]=sel.split('-').map(Number),st=new Date(y,m-1,dd).getTime();
+  const items=byDay.get(sel)||[],gv=items.filter(f=>f.g).length;
+  $('selh').textContent=dayLabel(st);
+  $('seln').textContent=items.length?plural(items.length,'tétée')+(gv?' · '+gv+' '+med():''):'';
+  $('sellist').innerHTML=items.length?`<ul class="list">${items.map(rowHTML).join('')}</ul>`:`<p class="empty">${loaded||!col?'Aucune tétée ce jour-là.':'Chargement…'}</p>`;
+}
+async function ensureMonth(){
+  // Les 1000 dernières tétées sont déjà là ; au-delà, on va chercher le mois affiché.
+  if(!col||recent.length<1000)return;
+  const start=new Date(calY,calM,1).getTime(),end=new Date(calY,calM+1,1).getTime(),key=calY+'-'+calM;
+  if(fetched.has(key)||start>=recent[recent.length-1].t)return;
+  fetched.add(key);
+  try{const s=await F.getDocs(F.query(col,F.where('t','>=',start),F.where('t','<',end)));
+    older=older.concat(s.docs.map(d=>({id:d.id,...d.data()})));render();}
+  catch(e){fetched.delete(key);toast(failMsg(e))}
+}
+function moveMonth(n){calM+=n;if(calM<0){calM=11;calY--}if(calM>11){calM=0;calY++}render();ensureMonth()}
+$('prev').addEventListener('click',()=>moveMonth(-1));
+$('next').addEventListener('click',()=>moveMonth(1));
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.d');if(!b||b.disabled)return;sel=b.dataset.k;render();$('sellist').scrollIntoView({behavior:'smooth',block:'nearest'})});
 
 /* ---------- Firebase ---------- */
 render();
@@ -321,7 +502,7 @@ if(!cfg||!cfg.apiKey||cfg.apiKey.includes('COLLER')){
       import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
       import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`)]);
     F=S;
-    const app=A.initializeApp(cfg);
+    const app=A.initializeApp(cfg);fbApp=app;
     const auth=Au.getAuth(app);auth.languageCode='fr';
     fs=S.initializeFirestore(app,{localCache:S.persistentLocalCache({tabManager:S.persistentMultipleTabManager()})});
     const provider=new Au.GoogleAuthProvider();
@@ -333,11 +514,15 @@ if(!cfg||!cfg.apiKey||cfg.apiKey.includes('COLLER')){
     Au.getRedirectResult(auth).catch(()=>{});
     Au.onAuthStateChanged(auth,u=>{
       if(unsub){unsub();unsub=null}
-      recent=[];older=[];loaded=false;noMoreOld=false;
+      if(setUnsub){setUnsub();setUnsub=null}
+      ST={...DEF};
+      recent=[];older=[];loaded=false;noMoreOld=false;fetched.clear();
       if(!u){col=null;me=null;$('login').hidden=false;$('signout').hidden=true;banner('');render();return}
       me=u.uid;myName=(u.displayName||u.email||'').split(/[ @]/)[0];
       $('login').hidden=true;$('signout').hidden=false;
       col=S.collection(fs,'feeds');
+      setUnsub=S.onSnapshot(S.doc(fs,'settings','main'),snap=>{const first=!ST.loaded;ST={...DEF,...(snap.data()||{}),loaded:true};fillSettings();render();
+        if(first&&ST.vapid&&typeof Notification!=='undefined'&&Notification.permission==='granted')enablePush(false);},()=>{});
       unsub=S.onSnapshot(S.query(col,S.orderBy('t','desc'),S.limit(1000)),{includeMetadataChanges:false},s=>{
         recent=s.docs.map(d=>({id:d.id,...d.data()})).filter(f=>typeof f.t==='number');
         loaded=true;banner(s.metadata.fromCache?'Hors connexion : les tétées seront envoyées dès le retour du réseau.':'');render();

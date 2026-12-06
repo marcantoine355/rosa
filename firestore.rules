@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Remplacez les deux adresses par les adresses Gmail des deux parents
+    function estParent() {
+      return request.auth != null
+        && request.auth.token.email in ['parent1@gmail.com', 'parent2@gmail.com'];
+    }
+    match /feeds/{id} {
+      allow read, write: if estParent();
+    }
+    match /settings/{id} {
+      allow read, write: if estParent();
+    }
+    match /devices/{id} {
+      allow read, write: if estParent();
+    }
+  }
+}
