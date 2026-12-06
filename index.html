@@ -97,7 +97,15 @@ background:linear-gradient(#0000,#3f1734cc);font:800 24px/1.1 "Baloo 2",sans-ser
 .d:disabled{opacity:.3;cursor:default}
 .legend{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;font-size:13px;color:var(--soft);font-weight:700;margin-top:10px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:5px;vertical-align:-1px}
-.dose{background:var(--card);border-radius:22px;padding:14px 16px;margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:2px solid transparent}
+#doses{display:grid;gap:10px;margin-top:14px}#doses:empty{display:none}
+.medtg{display:grid;gap:10px}
+.medrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:12px}
+.medrow input{grid-column:1/-1;background:var(--card)}
+.medrow .step button{width:44px;height:44px;font-size:22px;background:var(--card)}
+.medrow .step output{font-size:26px}
+.rm{background:none;border:0;color:var(--danger);font-weight:800;min-height:44px;padding:0 6px}
+.add{min-height:50px;border-radius:16px;border:2px dashed var(--rose);background:none;font-weight:800;color:var(--ink)}
+.dose{background:var(--card);border-radius:22px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:2px solid transparent}
 .dose[hidden]{display:none}
 .dose b{font:800 20px/1.1 "Baloo 2",sans-serif}
 .dose .num{font:800 26px/1 "Baloo 2",sans-serif;white-space:nowrap}
@@ -165,11 +173,10 @@ border-radius:18px;padding:10px 10px 10px 18px;display:flex;gap:14px;align-items
         <span id="nowlbl">maintenant</span>
       </button>
     </div>
-    <div class="dose" id="dose" hidden></div>
+    <div id="doses"></div>
     <div class="opts">
-      <button class="toggle" id="gav" aria-pressed="false" type="button">
-        <span><span id="medlbl">Gaviscon</span><small>À cocher avant d'appuyer, si elle en a pris</small></span><span class="sw" aria-hidden="true"></span>
-      </button>
+      <p class="hint" id="medhint">Médicaments pris avec cette tétée (à cocher avant d'appuyer) :</p>
+      <div class="medtg" id="medtg"></div>
       <div><label class="l" for="note">Note (facultatif)</label>
       <textarea id="note" placeholder="Ex. : sein gauche, a un peu régurgité…"></textarea></div>
     </div>
@@ -187,7 +194,7 @@ border-radius:18px;padding:10px 10px 10px 18px;display:flex;gap:14px;align-items
     <div class="cal" id="cal">
       <div class="calh"><button type="button" id="prev" aria-label="Mois précédent">‹</button><b id="month"></b><button type="button" id="next" aria-label="Mois suivant">›</button></div>
       <div class="grid" id="grid"></div>
-      <div class="legend"><span><i style="background:var(--rose2)"></i>jour avec tétées</span><span><i style="background:var(--moon)"></i><span id="medleg">Gaviscon</span></span></div>
+      <div class="legend"><span><i style="background:var(--rose2)"></i>jour avec tétées</span><span><i style="background:var(--moon)"></i>médicament</span></div>
     </div>
     <div class="day"><h3 id="selh"></h3><span class="n" id="seln"></span></div>
     <div id="sellist"></div>
@@ -197,10 +204,10 @@ border-radius:18px;padding:10px 10px 10px 18px;display:flex;gap:14px;align-items
     <h2 style="margin-top:14px">Réglages</h2>
     <p class="hint">Ces réglages sont partagés entre les deux téléphones.</p>
     <form class="opts" id="setform">
-      <div><label class="l" for="s-med">Nom du médicament</label><input type="text" id="s-med" maxlength="40" autocomplete="off"></div>
-      <div><span class="l">Prises par jour</span>
-        <div class="step"><button type="button" id="s-minus" aria-label="Une prise de moins">−</button><output id="s-per">6</output><button type="button" id="s-plus" aria-label="Une prise de plus">+</button></div>
-        <p class="hint" style="margin-top:4px">0 = pas de suivi des prises.</p></div>
+      <div><span class="l">Médicaments et prises par jour</span>
+        <p class="hint" style="margin-bottom:8px">0 prise = pas de suivi ni d'alarme pour ce médicament.</p>
+        <div class="medtg" id="s-meds"></div></div>
+      <button class="add" type="button" id="s-add">+ Ajouter un médicament</button>
       <button class="toggle" id="s-on" aria-pressed="true" type="button"><span>Alarme si le compte n'y est pas<small>Prévient les deux parents à l'heure choisie</small></span><span class="sw" aria-hidden="true"></span></button>
       <div><label class="l" for="s-time">Heure de vérification</label><input type="time" id="s-time" value="21:00"></div>
       <div><label class="l" for="s-mail">E-mail(s) pour l'alarme (facultatif)</label><input type="email" id="s-mail" multiple placeholder="parent1@gmail.com, parent2@gmail.com"></div>
@@ -232,7 +239,7 @@ border-radius:18px;padding:10px 10px 10px 18px;display:flex;gap:14px;align-items
   <form class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-title">
     <h2 id="sh-title">Modifier la tétée</h2>
     <div><label class="l" for="e-when">Date et heure</label><input type="datetime-local" id="e-when" required></div>
-    <button class="toggle" id="e-gav" aria-pressed="false" type="button"><span id="e-medlbl">Gaviscon</span><span class="sw" aria-hidden="true"></span></button>
+    <div class="medtg" id="e-medtg"></div>
     <div><label class="l" for="e-note">Note</label><textarea id="e-note"></textarea></div>
     <p id="e-by" style="margin:0;color:var(--soft);font-size:14px;font-weight:700"></p>
     <div class="btns"><button class="btn ghost" type="button" id="e-cancel">Fermer</button><button class="btn" type="submit" id="e-save">Enregistrer</button></div>
@@ -271,7 +278,24 @@ const plural=(n,w)=>n+' '+w+(n>1?'s':'');
 let F=null,fs=null,col=null,me=null,myName='';
 const DEF={med:'Gaviscon',perDay:6,alarm:'21:00',alarmOn:true,email:'',topic:''};
 let ST={...DEF},setDirty=false,setUnsub=null;
-const med=()=>ST.med||'Gaviscon';
+const LEG='gaviscon';
+const meds=()=>Array.isArray(ST.meds)?ST.meds:[{id:LEG,name:ST.med||'Gaviscon',perDay:ST.perDay??6}];
+const fMeds=f=>Array.isArray(f.meds)?f.meds:(f.g?[LEG]:[]);
+function medName(id,f){
+  if(f&&f.medNames&&f.medNames[id])return f.medNames[id];
+  const m=meds().find(x=>x.id===id);if(m&&m.name)return m.name;
+  return id===LEG?(f&&f.gName)||ST.med||'Gaviscon':'Médicament';
+}
+function medCounts(items){const c=new Map();for(const f of items)for(const id of fMeds(f))c.set(id,{n:(c.get(id)?.n||0)+1,name:medName(id,f)});return c}
+const countsText=items=>[...medCounts(items).values()].map(x=>' · '+x.n+' '+x.name).join('');
+let pick=new Set(),epick=new Set();
+function medToggles(box,set,extra){
+  const list=meds().slice();
+  for(const id of extra||[])if(!list.some(m=>m.id===id))list.push({id,name:medName(id,editing)});
+  $(box).innerHTML=list.map(m=>`<button class="toggle" type="button" data-med="${esc(m.id)}" aria-pressed="${set.has(m.id)}"><span>${esc(m.name||'Médicament')}</span><span class="sw" aria-hidden="true"></span></button>`).join('');
+}
+for(const [box,getSet] of [['medtg',()=>pick],['e-medtg',()=>epick]])
+  $(box).addEventListener('click',e=>{const b=e.target.closest('[data-med]');if(!b)return;const s=getSet(),id=b.dataset.med;s.has(id)?s.delete(id):s.add(id);b.setAttribute('aria-pressed',s.has(id))});
 let recent=[],older=[],loaded=false,noMoreOld=false,unsub=null;
 const all=()=>{const m=new Map();for(const f of [...recent,...older])m.set(f.id,f);return [...m.values()].sort((a,b)=>b.t-a.t)};
 
@@ -289,7 +313,7 @@ function rowHTML(f){
   const by=who(f);
   return `<li><button class="row" data-id="${esc(f.id)}" type="button">
     <span class="t">${hm(f.t)}</span>
-    <span class="meta">${f.g?'<span class="gav">'+esc(f.gName||med())+'</span>':''}${by?'par '+esc(by):''}</span>
+    <span class="meta">${fMeds(f).map(id=>'<span class="gav">'+esc(medName(id,f))+'</span>').join('')}${by?'par '+esc(by):''}</span>
     <span class="chev" aria-hidden="true">›</span>
     ${f.note?`<span class="note">${esc(f.note)}</span>`:''}
     <span class="sr">Modifier</span></button></li>`;
@@ -301,11 +325,12 @@ function render(){
   else if(!list.length)$('since').textContent='Aucune tétée enregistrée';
   else $('since').textContent='Dernière tétée à '+hm(list[0].t)+' · '+dur(now-list[0].t);
   $('nowlbl').textContent='maintenant, '+hm(now);
-  const tk=dayKey(now),today=list.filter(f=>dayKey(f.t)===tk),tg=today.filter(f=>f.g).length;
-  $('todayn').textContent=today.length?plural(today.length,'tétée')+(tg?' · '+tg+' '+med():''):'';
+  const tk=dayKey(now),today=list.filter(f=>dayKey(f.t)===tk);
+  $('todayn').textContent=today.length?plural(today.length,'tétée')+countsText(today):'';
   $('todaylist').innerHTML=today.length?`<ul class="list">${today.map(rowHTML).join('')}</ul>`:`<p class="empty">${loaded||!col?"Pas encore de tétée aujourd'hui.":'Chargement…'}</p>`;
   renderCal(list);
-  renderDose(tg);
+  renderDoses(today);
+  medToggles('medtg',pick);$('medhint').hidden=!meds().length;
   $('feed').disabled=!col;
 }
 setInterval(render,30000);
@@ -323,23 +348,24 @@ const failMsg=e=>e&&e.code==='permission-denied'?'Ce compte Google n’est pas a
 
 /* ---------- log a feeding ---------- */
 const tog=b=>b.addEventListener('click',()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true'));
-tog($('gav'));tog($('e-gav'));
 $('feed').addEventListener('click',()=>{
   if(!col)return;
   const b=$('feed');b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse');
-  const t=Date.now(),g=$('gav').getAttribute('aria-pressed')==='true',note=$('note').value.trim().slice(0,1000);
+  const t=Date.now(),note=$('note').value.trim().slice(0,1000);
+  const ms=meds().filter(m=>pick.has(m.id)),ids=ms.map(m=>m.id),medNames=Object.fromEntries(ms.map(m=>[m.id,m.name]));
   const ref=F.doc(col,'f'+t+'-'+Math.random().toString(36).slice(2,7));
   // Pas d'await : la tétée s'affiche tout de suite et part dès qu'il y a du réseau.
-  F.setDoc(ref,{t,g,gName:g?med():'',note,byId:me,byName:myName,at:t}).catch(e=>toast(failMsg(e)));
-  $('gav').setAttribute('aria-pressed','false');$('note').value='';
-  toast('Tétée de '+hm(t)+' enregistrée'+(g?' (+ '+med()+')':''),()=>F.deleteDoc(ref));
+  F.setDoc(ref,{t,meds:ids,medNames,g:ids.includes(LEG),note,byId:me,byName:myName,at:t}).catch(e=>toast(failMsg(e)));
+  pick=new Set();$('note').value='';render();
+  toast('Tétée de '+hm(t)+' enregistrée'+(ms.length?' (+ '+ms.map(m=>m.name).join(', ')+')':''),()=>F.deleteDoc(ref));
 });
 
 /* ---------- edit sheet ---------- */
 let editing=null;
 function openEdit(id){
   const f=all().find(x=>x.id===id);if(!f)return;editing=f;
-  $('e-when').value=toLocalInput(f.t);$('e-gav').setAttribute('aria-pressed',f.g?'true':'false');$('e-note').value=f.note||'';
+  $('e-when').value=toLocalInput(f.t);$('e-note').value=f.note||'';
+  epick=new Set(fMeds(f));medToggles('e-medtg',epick,fMeds(f));
   const by=who(f);$('e-by').textContent=by?'Ajoutée par '+by:'';
   $('e-del').textContent='Supprimer cette tétée';$('e-del').dataset.armed='';
   $('veil').hidden=false;
@@ -352,11 +378,13 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('veil').hidden)closeEdit(
 $('sheet').addEventListener('submit',e=>{
   e.preventDefault();if(!editing||!col)return;
   const t=new Date($('e-when').value).getTime();if(!isFinite(t)){toast('Date invalide');return}
-  const g=$('e-gav').getAttribute('aria-pressed')==='true',note=$('e-note').value.trim().slice(0,1000);
-  const f=editing;closeEdit();
-  if(t===f.t&&g===!!f.g&&note===(f.note||''))return;
-  older=older.map(o=>o.id===f.id?{...o,t,g,note}:o);
-  F.updateDoc(F.doc(col,f.id),{t,g,note,editedBy:myName,editedAt:Date.now()}).catch(err=>toast(failMsg(err)));
+  const note=$('e-note').value.trim().slice(0,1000),f=editing;
+  const ids=[...epick],medNames=Object.fromEntries(ids.map(id=>[id,medName(id,f)]));
+  closeEdit();
+  if(t===f.t&&note===(f.note||'')&&JSON.stringify([...ids].sort())===JSON.stringify([...fMeds(f)].sort()))return;
+  const upd={t,meds:ids,medNames,g:ids.includes(LEG),note};
+  older=older.map(o=>o.id===f.id?{...o,...upd}:o);
+  F.updateDoc(F.doc(col,f.id),{...upd,editedBy:myName,editedAt:Date.now()}).catch(err=>toast(failMsg(err)));
   toast('Modifié');render();
 });
 $('e-del').addEventListener('click',()=>{
@@ -369,20 +397,39 @@ $('e-del').addEventListener('click',()=>{
 });
 
 /* ---------- medicine & settings ---------- */
-function renderDose(tg){
-  for(const id of ['medlbl','e-medlbl','medleg'])$(id).textContent=med();
-  const per=+ST.perDay||0,d=$('dose');
-  d.hidden=!col||!per;if(d.hidden)return;
-  const now=new Date(),hhmm=pad(now.getHours())+':'+pad(now.getMinutes());
-  const late=ST.alarmOn&&ST.alarm&&hhmm>=ST.alarm&&tg<per,miss=Math.max(0,per-tg);
-  d.className='dose'+(tg>=per?' ok':late?' warn':'');
-  const sub=tg>=per?'Toutes les prises du jour sont faites':late?'Il manque '+plural(miss,'prise')+' !':ST.alarmOn&&ST.alarm?'Vérification à '+ST.alarm.replace(':','h'):'';
-  d.innerHTML=`<div><b>${esc(med())} aujourd'hui</b><small>${esc(sub)}</small></div><span class="num">${tg} / ${per}</span>
-    <div class="dots" aria-hidden="true">${Array.from({length:Math.min(per,24)},(_,i)=>`<i class="${i<tg?'on':''}"></i>`).join('')}</div>`;
+function renderDoses(today){
+  const box=$('doses');
+  if(!col){box.innerHTML='';return}
+  const c=medCounts(today),now=new Date(),hhmm=pad(now.getHours())+':'+pad(now.getMinutes());
+  box.innerHTML=meds().filter(m=>+m.perDay>0).map(m=>{
+    const per=+m.perDay,n=c.get(m.id)?.n||0,miss=Math.max(0,per-n);
+    const late=ST.alarmOn&&ST.alarm&&hhmm>=ST.alarm&&n<per;
+    const sub=n>=per?'Toutes les prises du jour sont faites':late?'Il manque '+plural(miss,'prise')+' !':ST.alarmOn&&ST.alarm?'Vérification à '+ST.alarm.replace(':','h'):'';
+    return `<div class="dose${n>=per?' ok':late?' warn':''}"><div><b>${esc(m.name)} aujourd'hui</b><small>${esc(sub)}</small></div><span class="num">${n} / ${per}</span>
+    <div class="dots" aria-hidden="true">${Array.from({length:Math.min(per,24)},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div></div>`;
+  }).join('');
 }
+let draft=[];
+function renderDraft(){
+  $('s-meds').innerHTML=draft.length?draft.map((m,i)=>`<div class="medrow" data-i="${i}">
+    <input type="text" maxlength="40" value="${esc(m.name)}" placeholder="Nom du médicament" aria-label="Nom du médicament" data-f="name">
+    <div class="step"><button type="button" data-f="minus" aria-label="Une prise de moins">−</button><output>${+m.perDay||0}</output><button type="button" data-f="plus" aria-label="Une prise de plus">+</button></div>
+    <button type="button" class="rm" data-f="rm">Retirer</button></div>`).join(''):'<p class="hint">Aucun médicament.</p>';
+}
+$('s-meds').addEventListener('input',e=>{const r=e.target.closest('.medrow');if(r&&e.target.dataset.f==='name'){draft[+r.dataset.i].name=e.target.value;setDirty=true}});
+$('s-meds').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-f]'),r=e.target.closest('.medrow');if(!b||!r)return;
+  const m=draft[+r.dataset.i];
+  if(b.dataset.f==='minus')m.perDay=Math.max(0,(+m.perDay||0)-1);
+  if(b.dataset.f==='plus')m.perDay=Math.min(24,(+m.perDay||0)+1);
+  if(b.dataset.f==='rm')draft.splice(+r.dataset.i,1);
+  setDirty=true;renderDraft();
+});
+const rndId=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');
+$('s-add').addEventListener('click',()=>{draft.push({id:'m'+rndId(),name:'',perDay:1});setDirty=true;renderDraft();const ins=$('s-meds').querySelectorAll('input');ins[ins.length-1]?.focus()});
 function fillSettings(){
   if(setDirty)return;
-  $('s-med').value=ST.med||'';$('s-per').value=$('s-per').textContent=String(+ST.perDay||0);
+  draft=meds().map(m=>({...m}));renderDraft();
   $('s-on').setAttribute('aria-pressed',ST.alarmOn?'true':'false');$('s-time').value=ST.alarm||'';$('s-mail').value=ST.email||'';
   if(!$('n-key').matches(':focus'))$('n-key').value=ST.vapid||'';
   pushStatus();
@@ -433,16 +480,15 @@ $('n-keysave').addEventListener('click',()=>{
   ST={...ST,vapid:k};pushStatus();
   F.setDoc(F.doc(fs,'settings','main'),{vapid:k},{merge:true}).then(()=>toast('Clé enregistrée')).catch(err=>toast(failMsg(err)));
 });
-for(const id of ['s-med','s-time','s-mail'])$(id).addEventListener('input',dirty);
+for(const id of ['s-time','s-mail'])$(id).addEventListener('input',dirty);
 tog($('s-on'));$('s-on').addEventListener('click',dirty);
-const step=n=>{const v=Math.max(0,Math.min(24,(+$('s-per').textContent||0)+n));$('s-per').textContent=$('s-per').value=String(v);dirty()};
-$('s-minus').addEventListener('click',()=>step(-1));$('s-plus').addEventListener('click',()=>step(1));
 $('setform').addEventListener('submit',e=>{
   e.preventDefault();if(!fs)return;
-  const rnd=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');
-  const data={med:$('s-med').value.trim().slice(0,40)||'Gaviscon',perDay:+$('s-per').textContent||0,
+  const ms=draft.map(m=>({id:m.id,name:String(m.name||'').trim().slice(0,40),perDay:Math.max(0,Math.min(24,+m.perDay||0))})).filter(m=>m.name);
+  const leg=ms.find(m=>m.id===LEG);
+  const data={meds:ms,med:leg?leg.name:(ST.med||'Gaviscon'),perDay:leg?leg.perDay:0,
     alarmOn:$('s-on').getAttribute('aria-pressed')==='true',alarm:$('s-time').value||'21:00',
-    email:$('s-mail').value.trim().slice(0,200),topic:ST.topic||'rosa-'+rnd(),
+    email:$('s-mail').value.trim().slice(0,200),topic:ST.topic||'rosa-'+rndId(),
     tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Paris',updatedBy:myName,updatedAt:Date.now(),lastCheck:''};
   ST={...ST,...data};setDirty=false;fillSettings();render();
   F.setDoc(F.doc(fs,'settings','main'),data,{merge:true}).then(()=>toast('Réglages enregistrés')).catch(err=>toast(failMsg(err)));
@@ -464,15 +510,15 @@ function renderCal(list){
   let html=['lun','mar','mer','jeu','ven','sam','dim'].map(d=>`<span class="dow">${d}</span>`).join('');
   for(let i=0;i<off;i++)html+='<span></span>';
   for(let d=1;d<=days;d++){
-    const t=new Date(calY,calM,d).getTime(),k=dayKey(t),items=byDay.get(k)||[],g=items.some(f=>f.g);
+    const t=new Date(calY,calM,d).getTime(),k=dayKey(t),items=byDay.get(k)||[],g=items.some(f=>fMeds(f).length);
     const fut=t>Date.now();
     html+=`<button type="button" class="d${items.length?' has':''}${g?' g':''}${k===tk?' today':''}" data-k="${k}" aria-pressed="${k===sel}"${fut?' disabled':''} aria-label="${d}${items.length?', '+plural(items.length,'tétée'):''}">${d}${items.length?`<span class="c">${items.length}</span>`:''}</button>`;
   }
   $('grid').innerHTML=html;
   const [y,m,dd]=sel.split('-').map(Number),st=new Date(y,m-1,dd).getTime();
-  const items=byDay.get(sel)||[],gv=items.filter(f=>f.g).length;
+  const items=byDay.get(sel)||[];
   $('selh').textContent=dayLabel(st);
-  $('seln').textContent=items.length?plural(items.length,'tétée')+(gv?' · '+gv+' '+med():''):'';
+  $('seln').textContent=items.length?plural(items.length,'tétée')+countsText(items):'';
   $('sellist').innerHTML=items.length?`<ul class="list">${items.map(rowHTML).join('')}</ul>`:`<p class="empty">${loaded||!col?'Aucune tétée ce jour-là.':'Chargement…'}</p>`;
 }
 async function ensureMonth(){
