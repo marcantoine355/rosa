@@ -1,0 +1,75 @@
+# Alarme Rosa : toutes les 15 minutes, GitHub vérifie si les prises du jour sont faites.
+# À l'heure choisie dans l'onglet Réglages, s'il en manque, une notification part sur ntfy.
+name: Alarme Rosa
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+    inputs:
+      test:
+        description: 'Envoyer une notification de test maintenant'
+        type: boolean
+        default: true
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Vérifier les prises
+        env:
+          FIREBASE_KEY: ${{ secrets.FIREBASE_KEY }}
+          TEST: ${{ github.event_name == 'workflow_dispatch' && inputs.test }}
+        run: |
+          mkdir -p /tmp/rosa && cd /tmp/rosa
+          npm init -y > /dev/null && npm install --silent firebase-admin@13 > /dev/null
+          cat > check.js <<'JS'
+          const {initializeApp, cert} = require('firebase-admin/app');
+          const {getFirestore} = require('firebase-admin/firestore');
+          if (!process.env.FIREBASE_KEY) { console.log('Secret FIREBASE_KEY manquant.'); process.exit(1); }
+          initializeApp({credential: cert(JSON.parse(process.env.FIREBASE_KEY))});
+          const db = getFirestore();
+
+          async function ntfy(body) {
+            const r = await fetch('https://ntfy.sh/', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+            console.log('ntfy', r.status, body.email ? '(e-mail)' : '(notification)');
+          }
+
+          (async () => {
+            const ref = db.doc('settings/main');
+            const snap = await ref.get();
+            const s = snap.exists ? snap.data() : {};
+            const test = process.env.TEST === 'true';
+            if (!s.topic) { console.log("Pas de canal : enregistrez les réglages dans l'appli Rosa."); return; }
+            const tz = s.tz || 'Europe/Paris', med = s.med || 'Gaviscon', per = +s.perDay || 0, alarm = s.alarm || '21:00';
+            const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit',
+              hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'}).formatToParts(new Date()).map(x => [x.type, x.value]));
+            const today = `${p.year}-${p.month}-${p.day}`, hhmm = `${p.hour}:${p.minute}`;
+            const now = Date.now(), start = now - ((+p.hour * 60 + +p.minute) * 60 + +p.second) * 1000 - now % 1000;
+            const q = await db.collection('feeds').where('t', '>=', start).get();
+            const n = q.docs.filter(d => d.get('g') === true).length;
+            console.log(today, hhmm, med, n + '/' + per, 'alarme', s.alarmOn ? alarm : 'désactivée');
+
+            if (!test) {
+              if (!s.alarmOn || !per) return;
+              if (hhmm < alarm) return;
+              if (s.lastCheck === today) return;
+            }
+            const missing = Math.max(0, per - n);
+            if (missing > 0 || test) {
+              const title = test ? 'Rosa : test de l\'alarme' : `Rosa : ${med} ${n}/${per}`;
+              const message = test
+                ? `L'alarme fonctionne. Aujourd'hui : ${n}/${per} prises de ${med}.`
+                : `Il manque ${missing} prise${missing > 1 ? 's' : ''} de ${med} aujourd'hui (vérification de ${alarm.replace(':', 'h')}).`;
+              await ntfy({topic: s.topic, title, message, priority: 5, tags: ['baby_bottle', 'alarm_clock']});
+              const emails = String(s.email || '').split(/[,; ]+/).filter(e => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)).slice(0, 3);
+              for (const email of emails) await ntfy({topic: s.topic + '-mail', title, message, email});
+            }
+            if (!test) await ref.set(missing > 0 ? {lastCheck: today, lastAlert: today} : {lastCheck: today}, {merge: true});
+          })().catch(e => { console.error(e); process.exit(1); });
+          JS
+          node check.js
